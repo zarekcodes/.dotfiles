@@ -36,10 +36,6 @@ local terminal = "ghostty"
 local fileManager = "thunar"
 local browser1 = "zen-browser"
 
----------------------
----- System Theme ----
----------------------
-hl.env("GTK_THEME", "Adwaita:dark")
 -------------------
 ---- AUTOSTART ----
 -------------------
@@ -71,8 +67,8 @@ end)
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
-hl.env("XCURSOR_SIZE", "18")
-hl.env("HYPRCURSOR_SIZE", "18")
+hl.env("XCURSOR_SIZE", "16")
+hl.env("HYPRCURSOR_SIZE", "16")
 
 -----------------------
 ----- PERMISSIONS -----
@@ -87,6 +83,13 @@ hl.env("HYPRCURSOR_SIZE", "18")
 --     enforce_permissions = true,
 --   },
 -- })
+
+-- Suppress the periodic donation nag on startup
+hl.config({
+	ecosystem = {
+		no_donation_nag = true,
+	},
+})
 
 -- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
 -- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
@@ -106,8 +109,8 @@ hl.config({
 
 		col = {
 			--active_border = { colors = { "rgba(6a8c6dee)", "rgba(6a578cee)" }, angle = 45 },
-			active_border = "rgba(88c0d0ee)",
-			inactive_border = "rgba(595959aa)",
+			active_border = "rgba(4c566aff)", -- Nord polar night, muted
+			inactive_border = "rgba(2e344080)", -- near-background
 		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -120,7 +123,8 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 5,
+		-- Square corners while tiled; floating windows get rounding via "round-floating"
+		rounding = 0,
 		rounding_power = 2,
 
 		-- Change transparency of focused and unfocused windows
@@ -193,6 +197,13 @@ hl.window_rule({
 	rounding = 0,
 })
 
+-- Rounding only reads well with background around the window, so limit it to floats
+hl.window_rule({
+	name = "round-floating",
+	match = { float = true },
+	rounding = 5,
+})
+
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
 	dwindle = {
@@ -243,14 +254,14 @@ hl.config({
 
 		follow_mouse = 1,
 
-		sensitivity = 0.5, -- -1.0 - 1.0, 0 means no modification.
+		sensitivity = 0.2, -- -1.0 - 1.0, 0 means no modification.
 
 		repeat_rate = 50,
 		repeat_delay = 250,
 
 		touchpad = {
 			natural_scroll = true,
-			scroll_factor = 0.7,
+			scroll_factor = 0.5,
 		},
 	},
 })
@@ -259,13 +270,6 @@ hl.gesture({
 	fingers = 3,
 	direction = "horizontal",
 	action = "workspace",
-})
-
--- Example per-device config
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
-hl.device({
-	name = "epic-mouse-v1",
-	sensitivity = 1.0,
 })
 
 ---------------------
@@ -289,10 +293,6 @@ hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/hypr/scripts/scree
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 --hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("qs -c noctalia-shell ipc call launcher toggle"))
 -- closeWindowBind:set_enabled(false)
-hl.bind(
-	mainMod .. " + M",
-	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
-)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + T", hl.dsp.layout("togglesplit")) -- dwindle only
@@ -308,7 +308,6 @@ hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
 
--- Switch workspaces with mainMod + [0-9]
 -- Move focused window with SUPER + SHIFT + HJKL
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l" }))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r" }))
@@ -321,7 +320,7 @@ hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "r" }))
 hl.bind(mainMod .. " + SHIFT + up", hl.dsp.window.move({ direction = "u" }))
 hl.bind(mainMod .. " + SHIFT + down", hl.dsp.window.move({ direction = "d" }))
 
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
+-- Switch workspaces with mainMod + [0-9]; move active window there with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
 	local key = i % 10 -- 10 maps to key 0
 	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
@@ -351,16 +350,9 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
 	{ locked = true, repeating = true }
 )
-hl.bind(
-	"XF86AudioMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioMicMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-	{ locked = true, repeating = true }
-)
+-- Toggles don't repeat: holding the key would flip mute on and off
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
 
@@ -428,6 +420,14 @@ hl.window_rule({
 	float = true,
 	size = "960 600",
 	move = "20 monitor_h-window_h-20",
+})
+
+-- Browsers with vertical tabs: no border, so it doesn't crowd the sidebar edge
+hl.window_rule({
+	name = "no-border-browsers",
+	match = { class = "^(zen|brave.*)$" },
+
+	border_size = 0,
 })
 
 -- Screenshot "Save As" dialog: float it instead of tiling it beside the current window.
