@@ -27,6 +27,17 @@ hl.monitor({
 	scale = 1,
 })
 
+-- Catch-all for every other display (HDMI projector, TV, 2nd/3rd monitor):
+-- use the display's own advertised (EDID) resolution + refresh rate and
+-- mirror the laptop screen. eDP-1's explicit rule above takes precedence.
+hl.monitor({
+	output = "",
+	mode = "preferred",
+	position = "auto",
+	scale = "auto",
+	mirror = "eDP-1",
+})
+
 ---------------------
 ---- MY PROGRAMS ----
 ---------------------
