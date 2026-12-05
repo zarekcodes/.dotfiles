@@ -111,10 +111,10 @@ hl.config({
 -----------------------
 
 -- Border colors are rendered by Noctalia (noctalia/templates/hypr-colors.lua) into
--- hypr/theme_colors.lua and switch with the day/night mode. Fallback: mono-night.
+-- hypr/theme_colors.lua and switch with the Noctalia palette. Fallback: Nord.
 local has_theme, theme = pcall(require, "theme_colors")
 if not has_theme then
-	theme = { active_border = "rgba(3d3d3dff)", inactive_border = "rgba(1a1a1a80)" }
+	theme = { active_border = "rgba(4c566aff)", inactive_border = "rgba(2e344080)" }
 end
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/

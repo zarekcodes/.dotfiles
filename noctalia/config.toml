@@ -136,12 +136,6 @@ widget_order = [ "lockscreen-login-box@HDMI-A-2", "lockscreen-login-box@eDP-1" ]
         show_unlock_hint = true
         show_weather = true
 
-[nightlight]
-# Warm the screen after sunset (schedule comes from [location] in settings.toml).
-# Noctalia's default night temperature is 4000K; 3400K is warmer for 1-3am sessions.
-enabled = true
-temperature_night = 3400
-
 [notification]
 background_opacity = 0.95
 
@@ -223,25 +217,17 @@ memory_poll_seconds = 0
 network_poll_seconds = 5
 
 [theme]
-# Day/night switching. noctalia/palettes/day-night.json holds two palettes:
-#   "dark"  slot = mono-night (koda / SalarAlo grays), used after sunset
-#   "light" slot = Nord + Onenord terminal, used during the day (still a dark theme)
-# mode = "auto" picks the slot from the [location] sunrise/sunset schedule.
-# Manual override: the control center's dark-mode button, or
-#   noctalia msg theme-mode-set dark|light|auto
+# Two palettes in noctalia/palettes/: nord and koda. Switch system-wide with
+#   Settings > Color scheme > Custom > nord | koda
+# or from a terminal:
+#   noctalia msg color-scheme-set custom koda
 source = "custom"
-custom_palette = "day-night"
-mode = "auto"
-# Bar/panels always use the mono slot. Noctalia derives its lighter UI shades
-# assuming a "light" slot is a white theme, which washes out Nord in the bar.
-shell_mode = "dark"
-# Off so "light" mode never tells GTK apps / the browser to go light.
-sync_color_scheme = false
+custom_palette = "nord"
 builtin = "Nord"
 community_palette = "Tokyo Night Storm"
 wallpaper_scheme = "m3-rainbow"
 
-    # Every template below re-renders whenever the mode or palette changes.
+    # Every template below re-renders whenever the palette changes.
     [theme.templates]
     builtin_ids = [ "ghostty" ] # writes ghostty/themes/noctalia and reloads Ghostty
 
@@ -255,10 +241,18 @@ wallpaper_scheme = "m3-rainbow"
         output_path = "$XDG_CONFIG_HOME/tmux/theme-colors.conf"
         post_hook = "tmux source-file ~/.config/tmux/theme-colors.conf 2>/dev/null || true"
 
-        # Neovim watches this file and swaps koda <-> catppuccin-frappe live.
-        [theme.templates.user.nvim-mode]
-        input_path = "templates/nvim-mode"
-        output_path = "$XDG_STATE_HOME/nvim/theme-mode"
+        # Writes "koda" or "nord" (whichever palette's background is closest) to
+        # ~/.local/state/theme-name, then sets the matching wallpaper.
+        # Neovim watches the same file to swap koda <-> catppuccin-frappe.
+        [theme.templates.user.theme-name]
+        input_path = "templates/theme-name"
+        output_path = "$XDG_STATE_HOME/theme-name"
+        compare_to = "{{colors.surface.default.hex}}"
+        colors_to_compare = [
+            { name = "koda", color = "#090909" },
+            { name = "nord", color = "#2e3440" },
+        ]
+        post_hook = "sh ~/.config/noctalia/templates/set-wallpaper.sh"
 
 [weather]
 refresh_minutes = 60

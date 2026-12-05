@@ -1,21 +1,21 @@
--- Day/night colorscheme, driven by Noctalia.
--- Noctalia renders noctalia/templates/nvim-mode into ~/.local/state/nvim/theme-mode
--- ("dark" after sunset, "light" during the day). We pick a scheme from it at startup,
--- and a file watcher switches every open Neovim live when Noctalia rewrites it.
+-- Colorscheme follows the Noctalia palette (nord or koda).
+-- Noctalia writes the active theme's name to ~/.local/state/theme-name on every switch
+-- (noctalia/templates/theme-name). We read it at startup, and a file watcher switches
+-- every open Neovim live when Noctalia rewrites it.
 local schemes = {
-  dark = "koda", -- night: grayscale
-  light = "catppuccin-frappe", -- day: still a dark theme; "light" is just Noctalia's slot name
+  koda = "koda",
+  nord = "catppuccin-frappe",
 }
-local state_dir = vim.fn.stdpath("state")
-local mode_file = state_dir .. "/theme-mode"
+local state_dir = vim.fn.fnamemodify(vim.fn.stdpath("state"), ":h") -- ~/.local/state
+local theme_file = state_dir .. "/theme-name"
 
 local function wanted_scheme()
-  local f = io.open(mode_file, "r")
-  local mode = f and f:read("l") or "dark" -- no file yet (fresh install): night theme
+  local f = io.open(theme_file, "r")
+  local name = f and f:read("l") or "nord" -- no file yet (fresh install)
   if f then
     f:close()
   end
-  return schemes[mode] or schemes.dark
+  return schemes[name] or schemes.nord
 end
 
 local function apply()
@@ -33,14 +33,14 @@ local function watch()
     return
   end
   w:start(state_dir, {}, function(err, filename)
-    if not err and filename == "theme-mode" then
+    if not err and filename == "theme-name" then
       vim.schedule(apply) -- libuv callback runs outside the main loop; hop back before touching the UI
     end
   end)
 end
 
 return {
-  -- Night theme: koda (github.com/oskarnurm/koda.nvim), tuned the way SalarAlo runs it
+  -- Koda theme: koda (github.com/oskarnurm/koda.nvim), tuned the way SalarAlo runs it
   -- (github.com/SalarAlo/neovim_configuration, lua/salar/core/koda.lua).
   -- Mostly grayscale: keywords/types/operators are mid-gray, functions and strings are
   -- white, and color is kept for meaning only (diagnostics, git signs, constants).
@@ -61,7 +61,7 @@ return {
     },
   },
 
-  -- Day theme
+  -- Nord theme (Neovim side uses Catppuccin Frappe, as before)
   {
     "catppuccin/nvim",
     name = "catppuccin",

@@ -11,7 +11,7 @@
 !/README.md
 !/assets
 
-# Rendered by Noctalia templates on every day/night switch
+# Rendered by Noctalia templates on every palette switch
 /ghostty/themes/noctalia
 /hypr/theme_colors.lua
 /tmux/theme-colors.conf
