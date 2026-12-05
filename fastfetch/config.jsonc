@@ -81,7 +81,10 @@
     },
     {
       "type": "gpu",
-      "key": "{#separator}│  {#keys}󰢮 GPU"
+      "key": "{#separator}│  {#keys}󰢮 GPU",
+      // Default output appends "(ThinkPad T480 (20L5)) @ 1.15 GHz [Integrated]" and overflows
+      // the box. {name:34} cuts the name to 34 chars: "Kaby Lake-R GT2 [UHD Graphics 620]".
+      "format": "{vendor} {name:34}"
     },
     {
       "type": "memory",
