@@ -136,6 +136,12 @@ widget_order = [ "lockscreen-login-box@HDMI-A-2", "lockscreen-login-box@eDP-1" ]
         show_unlock_hint = true
         show_weather = true
 
+[nightlight]
+# Warm the screen after sunset (schedule comes from [location] in settings.toml).
+# Noctalia's default night temperature is 4000K; 3400K is warmer for 1-3am sessions.
+enabled = true
+temperature_night = 3400
+
 [notification]
 background_opacity = 0.95
 
@@ -217,6 +223,9 @@ memory_poll_seconds = 0
 network_poll_seconds = 5
 
 [theme]
+# Night palette: noctalia/palettes/mono-night.json. Day: set source = "builtin" (Nord).
+source = "custom"
+custom_palette = "mono-night"
 builtin = "Nord"
 community_palette = "Tokyo Night Storm"
 wallpaper_scheme = "m3-rainbow"

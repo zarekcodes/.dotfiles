@@ -12,8 +12,10 @@ cursor-style = block
 mouse-hide-while-typing = true
 
 # Theme
+# Night: grayscale, defined in ghostty/themes/mono-night. Day: swap back to "Onenord".
+theme = "mono-night"
+#theme = "Onenord"
 #theme = "Catppuccin Frappe"
-theme = "Onenord"
 #theme = "TokyoNight"
 #theme = "Nord"
 #theme = "Nordfox"

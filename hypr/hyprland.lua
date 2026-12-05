@@ -120,8 +120,9 @@ hl.config({
 
 		col = {
 			--active_border = { colors = { "rgba(6a8c6dee)", "rgba(6a578cee)" }, angle = 45 },
-			active_border = "rgba(4c566aff)", -- Nord polar night, muted
-			inactive_border = "rgba(2e344080)", -- near-background
+			active_border = "rgba(3d3d3dff)", -- mono-night: dim gray, visible without glowing
+			inactive_border = "rgba(1a1a1a80)", -- near-background
+			-- Day (Onenord): active "rgba(4c566aff)", inactive "rgba(2e344080)"
 		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps

@@ -1,0 +1,36 @@
+# mono-night: grayscale night theme.
+# Base colors from SalarAlo's kitty.conf (github.com/SalarAlo/dotfiles), background matched
+# to his koda.nvim override (#090909) so Neovim and the terminal are the same black.
+#
+# One deliberate change from his palette: he maps ANSI red/yellow to grays too, which makes
+# compiler errors, failing tests and `git diff` deletions blend into normal output. Red and
+# yellow here are koda.nvim's own danger/warning colors, so the terminal and Neovim's LSP
+# diagnostics use the same "this is wrong" signal.
+
+background = #090909
+foreground = #a6a6a6
+
+cursor-color = #c4c4c4
+cursor-text = #090909
+
+selection-background = #1a1a1a
+selection-foreground = #c4c4c4
+
+# normal
+palette = 0=#000000
+palette = 1=#d77a7a
+palette = 2=#5c5c5c
+palette = 3=#c9ad6b
+palette = 4=#707070
+palette = 5=#7a7a7a
+palette = 6=#848484
+palette = 7=#a6a6a6
+# bright
+palette = 8=#3d3d3d
+palette = 9=#ff7676
+palette = 10=#a6a6a6
+palette = 11=#d9ba73
+palette = 12=#b8b8b8
+palette = 13=#d0d0d0
+palette = 14=#c0c0c0
+palette = 15=#e0e0e0
