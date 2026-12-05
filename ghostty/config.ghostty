@@ -1,7 +1,7 @@
 command = /usr/bin/fish
 
 # Window appearance
-background-opacity = 0.90
+background-opacity = 0.85
 background-blur = true
 window-padding-y = 0
 window-padding-x = 0
