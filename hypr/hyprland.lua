@@ -110,6 +110,13 @@ hl.config({
 ---- LOOK AND FEEL ----
 -----------------------
 
+-- Border colors are rendered by Noctalia (noctalia/templates/hypr-colors.lua) into
+-- hypr/theme_colors.lua and switch with the day/night mode. Fallback: mono-night.
+local has_theme, theme = pcall(require, "theme_colors")
+if not has_theme then
+	theme = { active_border = "rgba(3d3d3dff)", inactive_border = "rgba(1a1a1a80)" }
+end
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
 	general = {
@@ -120,9 +127,8 @@ hl.config({
 
 		col = {
 			--active_border = { colors = { "rgba(6a8c6dee)", "rgba(6a578cee)" }, angle = 45 },
-			active_border = "rgba(3d3d3dff)", -- mono-night: dim gray, visible without glowing
-			inactive_border = "rgba(1a1a1a80)", -- near-background
-			-- Day (Onenord): active "rgba(4c566aff)", inactive "rgba(2e344080)"
+			active_border = theme.active_border,
+			inactive_border = theme.inactive_border,
 		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps

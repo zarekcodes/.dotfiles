@@ -10,3 +10,8 @@
 !/fastfetch
 !/README.md
 !/assets
+
+# Rendered by Noctalia templates on every day/night switch
+/ghostty/themes/noctalia
+/hypr/theme_colors.lua
+/tmux/theme-colors.conf

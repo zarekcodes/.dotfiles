@@ -1,3 +1,44 @@
+-- Day/night colorscheme, driven by Noctalia.
+-- Noctalia renders noctalia/templates/nvim-mode into ~/.local/state/nvim/theme-mode
+-- ("dark" after sunset, "light" during the day). We pick a scheme from it at startup,
+-- and a file watcher switches every open Neovim live when Noctalia rewrites it.
+local schemes = {
+  dark = "koda", -- night: grayscale
+  light = "catppuccin-frappe", -- day: still a dark theme; "light" is just Noctalia's slot name
+}
+local state_dir = vim.fn.stdpath("state")
+local mode_file = state_dir .. "/theme-mode"
+
+local function wanted_scheme()
+  local f = io.open(mode_file, "r")
+  local mode = f and f:read("l") or "dark" -- no file yet (fresh install): night theme
+  if f then
+    f:close()
+  end
+  return schemes[mode] or schemes.dark
+end
+
+local function apply()
+  local name = wanted_scheme()
+  if vim.g.colors_name ~= name then
+    vim.cmd.colorscheme(name)
+  end
+end
+
+-- Watch the directory, not the file: a writer that replaces the file (new inode)
+-- would silently detach a watcher bound to the old file.
+local function watch()
+  local w = vim.uv.new_fs_event()
+  if not w then
+    return
+  end
+  w:start(state_dir, {}, function(err, filename)
+    if not err and filename == "theme-mode" then
+      vim.schedule(apply) -- libuv callback runs outside the main loop; hop back before touching the UI
+    end
+  end)
+end
+
 return {
   -- Night theme: koda (github.com/oskarnurm/koda.nvim), tuned the way SalarAlo runs it
   -- (github.com/SalarAlo/neovim_configuration, lua/salar/core/koda.lua).
@@ -5,7 +46,7 @@ return {
   -- white, and color is kept for meaning only (diagnostics, git signs, constants).
   {
     "oskarnurm/koda.nvim",
-    lazy = false,
+    lazy = true,
     priority = 1000,
     opts = {
       transparent = true, -- let Ghostty's #090909 show through
@@ -20,7 +61,7 @@ return {
     },
   },
 
-  -- Kept installed for daytime: `:colorscheme catppuccin-frappe`
+  -- Day theme
   {
     "catppuccin/nvim",
     name = "catppuccin",
@@ -40,6 +81,11 @@ return {
 
   {
     "LazyVim/LazyVim",
-    opts = { colorscheme = "koda" },
+    opts = {
+      colorscheme = function()
+        apply()
+        watch()
+      end,
+    },
   },
 }

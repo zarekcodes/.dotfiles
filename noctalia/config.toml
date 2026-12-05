@@ -223,12 +223,42 @@ memory_poll_seconds = 0
 network_poll_seconds = 5
 
 [theme]
-# Night palette: noctalia/palettes/mono-night.json. Day: set source = "builtin" (Nord).
+# Day/night switching. noctalia/palettes/day-night.json holds two palettes:
+#   "dark"  slot = mono-night (koda / SalarAlo grays), used after sunset
+#   "light" slot = Nord + Onenord terminal, used during the day (still a dark theme)
+# mode = "auto" picks the slot from the [location] sunrise/sunset schedule.
+# Manual override: the control center's dark-mode button, or
+#   noctalia msg theme-mode-set dark|light|auto
 source = "custom"
-custom_palette = "mono-night"
+custom_palette = "day-night"
+mode = "auto"
+# Bar/panels always use the mono slot. Noctalia derives its lighter UI shades
+# assuming a "light" slot is a white theme, which washes out Nord in the bar.
+shell_mode = "dark"
+# Off so "light" mode never tells GTK apps / the browser to go light.
+sync_color_scheme = false
 builtin = "Nord"
 community_palette = "Tokyo Night Storm"
 wallpaper_scheme = "m3-rainbow"
+
+    # Every template below re-renders whenever the mode or palette changes.
+    [theme.templates]
+    builtin_ids = [ "ghostty" ] # writes ghostty/themes/noctalia and reloads Ghostty
+
+        [theme.templates.user.hypr-colors]
+        input_path = "templates/hypr-colors.lua"
+        output_path = "$XDG_CONFIG_HOME/hypr/theme_colors.lua"
+        post_hook = "hyprctl reload"
+
+        [theme.templates.user.tmux-colors]
+        input_path = "templates/tmux-colors.conf"
+        output_path = "$XDG_CONFIG_HOME/tmux/theme-colors.conf"
+        post_hook = "tmux source-file ~/.config/tmux/theme-colors.conf 2>/dev/null || true"
+
+        # Neovim watches this file and swaps koda <-> catppuccin-frappe live.
+        [theme.templates.user.nvim-mode]
+        input_path = "templates/nvim-mode"
+        output_path = "$XDG_STATE_HOME/nvim/theme-mode"
 
 [weather]
 refresh_minutes = 60
