@@ -3,7 +3,7 @@
 # Reads which theme is active and sets the matching wallpaper on all monitors.
 dir="$HOME/Pictures/Wallpapers"
 case "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/theme-name")" in
-    koda) wall="$dir/arch_kord_hq.jpg" ;;
+    koda) wall="$dir/arch_kord_5k.png" ;;
     nord) wall="$dir/1-tree-tops.webp" ;;
     *) exit 0 ;;
 esac
