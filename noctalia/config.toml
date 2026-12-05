@@ -217,9 +217,42 @@ memory_poll_seconds = 0
 network_poll_seconds = 5
 
 [theme]
+# Two palettes in noctalia/palettes/: nord and koda. Switch system-wide with
+#   Settings > Color scheme > Custom > nord | koda
+# or from a terminal:
+#   noctalia msg color-scheme-set custom koda
+source = "custom"
+custom_palette = "nord"
 builtin = "Nord"
 community_palette = "Tokyo Night Storm"
 wallpaper_scheme = "m3-rainbow"
+
+    # Every template below re-renders whenever the palette changes.
+    [theme.templates]
+    builtin_ids = [ "ghostty" ] # writes ghostty/themes/noctalia and reloads Ghostty
+
+        [theme.templates.user.hypr-colors]
+        input_path = "templates/hypr-colors.lua"
+        output_path = "$XDG_CONFIG_HOME/hypr/theme_colors.lua"
+        post_hook = "hyprctl reload"
+
+        [theme.templates.user.tmux-colors]
+        input_path = "templates/tmux-colors.conf"
+        output_path = "$XDG_CONFIG_HOME/tmux/theme-colors.conf"
+        post_hook = "tmux source-file ~/.config/tmux/theme-colors.conf 2>/dev/null || true"
+
+        # Writes "koda" or "nord" (whichever palette's background is closest) to
+        # ~/.local/state/theme-name, then sets the matching wallpaper.
+        # Neovim watches the same file to swap koda <-> catppuccin-frappe.
+        [theme.templates.user.theme-name]
+        input_path = "templates/theme-name"
+        output_path = "$XDG_STATE_HOME/theme-name"
+        compare_to = "{{colors.surface.default.hex}}"
+        colors_to_compare = [
+            { name = "koda", color = "#090909" },
+            { name = "nord", color = "#2e3440" },
+        ]
+        post_hook = "sh ~/.config/noctalia/templates/set-wallpaper.sh"
 
 [weather]
 refresh_minutes = 60
