@@ -1,0 +1,8 @@
+
+[Default Applications]
+text/html=brave-origin-beta.desktop
+x-scheme-handler/http=brave-origin-beta.desktop
+x-scheme-handler/https=brave-origin-beta.desktop
+x-scheme-handler/about=brave-origin-beta.desktop
+x-scheme-handler/unknown=brave-origin-beta.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop

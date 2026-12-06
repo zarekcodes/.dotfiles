@@ -12,10 +12,32 @@
 !/assets
 !/sddm
 
+# cachyos branch (Z390 + RTX 2070 desktop): everything else configured on this machine
+!/starship.toml
+!/btop
+!/kitty
+!/waybar
+!/wofi
+!/gtk-3.0
+!/gtk-4.0
+!/nwg-look
+!/xsettingsd
+!/Thunar
+!/xfce4
+!/micro
+!/mimeapps.list
+!/OpenRGB
+
 # Rendered by Noctalia templates on every palette switch
 /ghostty/themes/noctalia
 /hypr/theme_colors.lua
 /tmux/theme-colors.conf
 
-# Per-machine Hyprland overrides (monitors, GPU env vars)
-/hypr/host.lua
+# Backups, logs and runtime state inside tracked folders
+/tmux/backup-*/
+/kitty/*.bak
+/OpenRGB/logs/
+/micro/syntax/
+
+# hypr/host.lua (monitors, GPU env vars) is tracked on this branch only:
+# it is this machine's file. On main it stays ignored.
