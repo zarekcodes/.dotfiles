@@ -1,13 +1,22 @@
-# .dotfiles
+# .dotfiles · `cachyos` branch
 
-| Nord | Koda |
+| Koda (daily driver on this machine) | Nord |
 |---|---|
-| ![Nord theme](assets/desktop.png) | ![Koda theme](assets/koda.png) |
+| ![Koda theme](assets/koda.png) | ![Nord theme](assets/desktop.png) |
 
-Arch Linux + Hyprland, built around a fast, keyboard-driven coding workflow in
-the terminal. It ships with **two custom [Noctalia](https://github.com/noctalia-dev/noctalia)
-themes** that recolor the whole desktop at once: **Nord**, soft and easy on the eyes
-for long sessions, and **Koda**, an ultra-dark monochrome theme. See [Themes](#themes).
+**CachyOS + Hyprland on a desktop.** It's the same keyboard-driven setup as
+[`main`](../../tree/main) (the ThinkPad T480 config), plus this machine's hardware
+settings, a few extra app configs, and a Koda-themed login screen. It ships with
+**two custom [Noctalia](https://github.com/noctalia-dev/noctalia) themes** that
+recolor the whole desktop at once: **Koda**, ultra-dark and monochrome, and
+**Nord**, soft and easy on the eyes. See [Themes](#themes).
+
+| Machine | |
+|---|---|
+| **OS** | CachyOS (`linux-cachyos` kernel), btrfs |
+| **CPU / GPU** | Intel i7-8700K on a Z390 board, NVIDIA GeForce RTX 2070 |
+| **Display** | DP-3, 2560×1440 @ 400 Hz |
+| **Login** | SDDM + [SilentSDDM](https://github.com/uiriansan/SilentSDDM) with a custom Koda config |
 
 | | |
 |---|---|
@@ -20,9 +29,18 @@ for long sessions, and **Koda**, an ultra-dark monochrome theme. See [Themes](#t
 | **Themes** | Nord and Koda, custom Noctalia palettes |
 | **Font** | Iosevka Nerd Font |
 
-This branch (`main`) is the ThinkPad T480 setup, shown on the left above. The
-[`cachyos`](../../tree/cachyos) branch is a desktop (CachyOS, RTX 2070, 1440p)
-running the same setup, with a few extra configs and a matching Koda login screen.
+## What this branch adds on top of `main`
+
+- **`hypr/host.lua`:** this machine's monitor layout (DP-3 at 2560×1440 @ 400 Hz;
+  any other display gets its native mode, placed to the right). On `main` this file
+  is gitignored because it's per-machine. Here it's tracked.
+  `hypr/hyprland.lua` loads it if it exists.
+- **`sddm/`:** a Koda login screen for [SilentSDDM](https://github.com/uiriansan/SilentSDDM):
+  flat `#090909` background, thin Iosevka clock, grayscale UI, with gold and red
+  kept for warnings and errors. See [Login screen](#login-screen).
+- **More app configs:** btop, kitty, waybar, wofi, GTK 3/4 (Catppuccin Mocha via
+  nwg-look and xsettingsd), Thunar and its xfconf settings, micro, OpenRGB,
+  `starship.toml` and `mimeapps.list`.
 
 ## Themes
 
@@ -48,15 +66,45 @@ You can also switch from Noctalia's settings: **Color scheme > Custom > nord | k
 and `set-wallpaper.sh` picks the wallpaper. Wallpapers aren't in this repo, so edit
 the paths in `noctalia/templates/set-wallpaper.sh` to point at your own.
 
+## Login screen
+
+`sddm/koda.conf` is a config for [SilentSDDM](https://github.com/uiriansan/SilentSDDM)
+that uses the Koda palette and Iosevka. Install the theme, then copy the config
+into it and make it active:
+
+```sh
+paru -S sddm-silent-theme
+sudo sh ~/.config/sddm/install-koda.sh
+cd /usr/share/sddm/themes/silent && ./test.sh   # preview without logging out
+```
+
+SilentSDDM also needs these lines in `/etc/sddm.conf.d/` (for example `silent.conf`):
+
+```ini
+[General]
+InputMethod=qtvirtualkeyboard
+GreeterEnvironment=QML2_IMPORT_PATH=/usr/share/sddm/themes/silent/components/,QT_IM_MODULE=qtvirtualkeyboard
+
+[Theme]
+Current=silent
+```
+
+To change the look, edit `sddm/koda.conf` and re-run the install script. Package
+updates keep your config. To use a wallpaper instead of the flat background, copy
+it into the theme's `backgrounds/` folder (SDDM can't read your home folder) and
+set `background` and `use-background-color = false`.
+
 ## Requirements
 
 - **Iosevka Nerd Font** (or any Nerd Font). Without one, the icons in fastfetch, Starship and Neovim render as boxes.
-- **Hyprland with Lua config support** (tested on 0.56). This won't load on older, `.conf`-only versions.
+- **Hyprland with Lua config support** (tested on 0.57). This won't load on older, `.conf`-only versions.
 - **Noctalia v5**, started by Hyprland on login
+- **NVIDIA proprietary drivers** for the RTX 2070. CachyOS sets them up with `chwd` during install.
 - `grim`, `slurp`, `wl-clipboard` for region screenshots (`SUPER + P`)
-- `wireplumber` (`wpctl`), `brightnessctl`, `playerctl` for the media and brightness keys
+- `wireplumber` (`wpctl`), `playerctl` for the media keys
 - `thunar` and `zen-browser` are bound to keys. Swap them at the top of `hypr/hyprland.lua`.
-- **Optional:** TLP. The fastfetch battery lines read `BAT0` (internal) and `BAT1` (external), the same names TLP uses on ThinkPads with two batteries.
+- **Optional:** `sddm-silent-theme` (AUR) for the [login screen](#login-screen), OpenRGB (its settings are in `OpenRGB/`).
+- **Different monitor?** Edit `hypr/host.lua`. With no matching output, the fallback rule uses your display's native mode.
 
 ## Keybinds worth knowing
 
@@ -75,6 +123,10 @@ This repo **is** `~/.config`. Instead of symlinks or GNU Stow, `.gitignore`
 ignores everything (`/*`) and re-includes only the tools I track (`!/nvim`,
 `!/hypr`, ...). Apps constantly write caches, logs and login tokens into
 `~/.config`, and with an allowlist none of that can be committed by accident.
+
+**Branches:** each machine gets its own branch. `main` is the ThinkPad T480 and
+`cachyos` is this desktop. Shared changes (themes, keybinds, Neovim) go on `main`
+and get merged into `cachyos`, so the machine-specific files stay put.
 
 **Noctalia:** v5 saves changes made in its settings GUI to
 `~/.local/state/noctalia/settings.toml`, which is outside this repo, and that file
@@ -97,5 +149,5 @@ cd ~/.config
 git init
 git remote add origin https://github.com/zarekcodes/.dotfiles.git
 git fetch origin
-git checkout -f main
+git checkout -f cachyos   # or: main, for the laptop setup
 ```
