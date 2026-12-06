@@ -1,21 +1,52 @@
 # .dotfiles
 
-![desktop](assets/desktop.png)
+| Nord | Koda |
+|---|---|
+| ![Nord theme](assets/desktop.png) | ![Koda theme](assets/koda.png) |
 
-Arch Linux + Hyprland on a ThinkPad T480. The whole setup follows a soothing
-**Onenord** colorscheme: easy on the eyes for long sessions, and built around a
-fast, keyboard-driven coding workflow in the terminal.
+Arch Linux + Hyprland, built around a fast, keyboard-driven coding workflow in
+the terminal. It ships with **two custom [Noctalia](https://github.com/noctalia-dev/noctalia)
+themes** that recolor the whole desktop at once: **Nord**, soft and easy on the eyes
+for long sessions, and **Koda**, an ultra-dark monochrome theme. See [Themes](#themes).
 
 | | |
 |---|---|
 | **WM** | [Hyprland](https://hypr.land) (Lua config) |
-| **Shell / bar** | [Noctalia](https://github.com/noctalia-dev/noctalia) v5, built-in Nord theme (not the legacy v4 `noctalia-shell`) |
+| **Shell / bar** | [Noctalia](https://github.com/noctalia-dev/noctalia) v5 (not the legacy v4 `noctalia-shell`) |
 | **Terminal** | [Ghostty](https://ghostty.org) + tmux |
 | **Shell** | fish + [Starship](https://starship.rs) |
 | **Editor** | Neovim ([LazyVim](https://www.lazyvim.org)) |
 | **Fetch** | fastfetch |
-| **Theme** | Onenord / Nord |
+| **Themes** | Nord and Koda, custom Noctalia palettes |
 | **Font** | Iosevka Nerd Font |
+
+This branch (`main`) is the ThinkPad T480 setup, shown on the left above. The
+[`cachyos`](../../tree/cachyos) branch is a desktop (CachyOS, RTX 2070, 1440p)
+running the same setup, with a few extra configs and a matching Koda login screen.
+
+## Themes
+
+Both themes live in `noctalia/palettes/` (`nord.json`, `koda.json`). Switching
+palettes recolors everything together: the Noctalia bar, Ghostty, tmux, Hyprland
+borders and Neovim, and it also sets the matching wallpaper.
+
+```sh
+noctalia msg color-scheme-set custom koda   # or: nord
+```
+
+You can also switch from Noctalia's settings: **Color scheme > Custom > nord | koda**.
+
+- **Nord:** the Nord palette (`#2e3440` background, frost blues). Neovim uses
+  `catppuccin-frappe` with this theme.
+- **Koda:** near-black `#090909` with neutral grays. Color is kept for meaning:
+  muted gold `#d9ba73` for warnings and soft red `#ff7676` for errors. Neovim uses
+  [koda.nvim](https://github.com/oskarnurm/koda.nvim).
+
+**How it works:** every palette switch re-renders the templates in
+`noctalia/templates/`. The `theme-name` template writes `koda` or `nord` to
+`~/.local/state/theme-name`. Neovim watches that file to switch colorschemes live,
+and `set-wallpaper.sh` picks the wallpaper. Wallpapers aren't in this repo, so edit
+the paths in `noctalia/templates/set-wallpaper.sh` to point at your own.
 
 ## Requirements
 
