@@ -15,3 +15,6 @@
 /ghostty/themes/noctalia
 /hypr/theme_colors.lua
 /tmux/theme-colors.conf
+
+# Per-machine Hyprland overrides (monitors, GPU env vars)
+/hypr/host.lua

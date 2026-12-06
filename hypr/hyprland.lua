@@ -3,24 +3,33 @@
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
--- Integrated laptop monitor
-hl.monitor({
-	output = "eDP-1",
-	mode = "1920x1080@60",
-	position = "0x0",
-	scale = 1,
-})
+-- Per-machine overrides live in hypr/host.lua (gitignored). If it exists it
+-- replaces the laptop monitor rules below; it can also set extra env vars etc.
+local has_host, host_err = pcall(require, "host")
+if not has_host and not tostring(host_err):find("module 'host' not found", 1, true) then
+	error(host_err) -- host.lua exists but is broken: fail loudly
+end
 
--- Catch-all for every other display (HDMI projector, TV, 2nd/3rd monitor):
--- use the display's own advertised (EDID) resolution + refresh rate and
--- mirror the laptop screen. eDP-1's explicit rule above takes precedence.
-hl.monitor({
-	output = "",
-	mode = "preferred",
-	position = "auto",
-	scale = "auto",
-	mirror = "eDP-1",
-})
+if not has_host then
+	-- Integrated laptop monitor
+	hl.monitor({
+		output = "eDP-1",
+		mode = "1920x1080@60",
+		position = "0x0",
+		scale = 1,
+	})
+
+	-- Catch-all for every other display (HDMI projector, TV, 2nd/3rd monitor):
+	-- use the display's own advertised (EDID) resolution + refresh rate and
+	-- mirror the laptop screen. eDP-1's explicit rule above takes precedence.
+	hl.monitor({
+		output = "",
+		mode = "preferred@highest",
+		position = "auto",
+		scale = "auto",
+		mirror = "eDP-1",
+	})
+end
 
 ---------------------
 ---- MY PROGRAMS ----
