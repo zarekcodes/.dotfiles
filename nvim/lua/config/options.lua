@@ -4,3 +4,7 @@
 vim.opt.wrap = true
 vim.opt.linebreak = true
 vim.opt.breakindent = true
+
+-- no current-line highlight bar; only highlight the active line number so CursorLineNr applies
+vim.opt.cursorline = true
+vim.opt.cursorlineopt = "number"

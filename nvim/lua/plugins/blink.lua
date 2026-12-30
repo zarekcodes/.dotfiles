@@ -15,23 +15,8 @@ return {
       ["<C-space>"] = { "show", "show_documentation", "hide_documentation" },
       ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
       ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
-      ["<M-CR>"] = { "accept", "fallback" },
+      -- accepts only when an item is selected (preselect = false); otherwise newline
+      ["<CR>"] = { "accept", "fallback" },
     },
   },
 }
--- return {
---   "saghen/blink.cmp",
---   opts = {
---     completion = {
---       -- Option A: menu doesn't auto-open; you call it on demand
---       menu = { auto_show = true },
---       -- Option B (keep A or not): nothing ever preselected
---       list = { selection = { preselect = false } },
---     },
---     keymap = {
---       preset = "default",
---       -- summon it only when you actually want it:
---       ["<C-Space>"] = { "show" },
---     },
---   },
--- }

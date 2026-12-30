@@ -9,8 +9,14 @@ if status is-interactive
         alias la='eza -a --icons --git'
     end
 end
+
+# starship looks for ~/.config/starship.toml by default; ours lives in a subfolder
+set -gx STARSHIP_CONFIG ~/.config/starship/starship.toml
 starship init fish | source
 
 # >>> railway initialize >>>
-source "$HOME/.railway/env.fish"
+# only on machines where Railway is installed
+if test -f "$HOME/.railway/env.fish"
+    source "$HOME/.railway/env.fish"
+end
 # <<< railway initialize <<<
